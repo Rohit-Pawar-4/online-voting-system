@@ -1,0 +1,110 @@
+{% extends 'base.html' %}
+{% block title %}Admin Dashboard — VoteSecure{% endblock %}
+{% block hero %}
+<section class="hero hero-short">
+  <div class="hero-overlay"></div>
+  <div class="hero-content">
+    <p class="hero-tag">ADMIN PANEL</p>
+    <h1 class="hero-title">Election Dashboard</h1>
+    <p class="hero-sub">Monitor votes, manage candidates, and analyze results.</p>
+  </div>
+</section>
+{% endblock %}
+{% block content %}
+<div class="section-container">
+  <div class="stats-row">
+    <div class="stat-box"><div class="sb-icon">👥</div><div class="sb-val">{{ total_voters }}</div><div class="sb-lbl">Registered Voters</div></div>
+    <div class="stat-box gold"><div class="sb-icon">🗳️</div><div class="sb-val">{{ voted }}</div><div class="sb-lbl">Votes Cast</div></div>
+    <div class="stat-box"><div class="sb-icon">⏳</div><div class="sb-val">{{ not_voted }}</div><div class="sb-lbl">Not Yet Voted</div></div>
+    <div class="stat-box gold"><div class="sb-icon">📈</div><div class="sb-val">{{ "%.1f"|format(voted/total_voters*100) if total_voters > 0 else 0 }}%</div><div class="sb-lbl">Turnout</div></div>
+  </div>
+  <div class="results-grid">
+    <div class="chart-card">
+      <h3 class="chart-title">Candidate Vote Share</h3>
+      <div style="position:relative;height:280px;"><canvas id="adminPie"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <h3 class="chart-title">Voter Participation</h3>
+      <div style="position:relative;height:280px;"><canvas id="turnoutChart"></canvas></div>
+    </div>
+  </div>
+  <div class="tab-container">
+    <div class="tab-nav">
+      <button class="tab-btn active" onclick="showTab('candidates',this)">📋 Candidates</button>
+      <button class="tab-btn" onclick="showTab('voters',this)">👥 Voters</button>
+      <button class="tab-btn" onclick="showTab('danger',this)">⚠️ Danger Zone</button>
+    </div>
+    <div id="tab-candidates" class="tab-panel active">
+      <div class="admin-section">
+        <h3>Add New Candidate</h3>
+        <form method="POST" action="{{ url_for('add_candidate') }}" class="inline-form">
+          <input type="text" name="name" placeholder="Candidate full name" required/>
+          <input type="text" name="party" placeholder="Party / Position" required/>
+          <input type="text" name="bio" placeholder="Short bio (optional)"/>
+          <button type="submit" class="btn-gold">ADD</button>
+        </form>
+      </div>
+      <table class="dark-table">
+        <thead><tr><th>#</th><th>Candidate</th><th>Party</th><th>Votes</th><th>Action</th></tr></thead>
+        <tbody>
+          {% for c in candidates %}
+          <tr>
+            <td>{{ loop.index }}</td>
+            <td><strong>{{ c['name'] }}</strong></td>
+            <td>{{ c['party'] }}</td>
+            <td><span class="vote-badge">{{ c['vote_count'] }}</span></td>
+            <td>
+              <form method="POST" action="{{ url_for('delete_candidate', cid=c['id']) }}" onsubmit="return confirm('Remove {{ c['name'] }}?')" style="display:inline;">
+                <button type="submit" class="btn-danger-sm">Remove</button>
+              </form>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <div id="tab-voters" class="tab-panel">
+      <table class="dark-table">
+        <thead><tr><th>#</th><th>Name</th><th>Email</th><th>Voter ID</th><th>Status</th><th>Voted At</th></tr></thead>
+        <tbody>
+          {% for v in voters %}
+          <tr>
+            <td>{{ loop.index }}</td>
+            <td>{{ v['name'] }}</td>
+            <td>{{ v['email'] }}</td>
+            <td><code style="color:#C9A84C;">{{ v['voter_id'] }}</code></td>
+            <td>{% if v['has_voted'] %}<span class="status-badge voted">✓ VOTED</span>{% else %}<span class="status-badge pending">○ PENDING</span>{% endif %}</td>
+            <td style="color:#888;">{{ v['voted_at'] or '—' }}</td>
+          </tr>
+          {% endfor %}
+          {% if not voters %}<tr><td colspan="6" style="text-align:center;padding:2rem;color:#555;">No voters registered yet.</td></tr>{% endif %}
+        </tbody>
+      </table>
+    </div>
+    <div id="tab-danger" class="tab-panel">
+      <div class="danger-box">
+        <h3>⚠️ Danger Zone</h3>
+        <p>These actions are <strong>irreversible</strong>. All vote data will be permanently deleted.</p>
+        <form method="POST" action="{{ url_for('reset_votes') }}" onsubmit="return confirm('RESET ALL VOTES? This CANNOT be undone!')">
+          <button type="submit" class="btn-danger-full">🗑️ RESET ALL VOTES</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+  function showTab(name, btn) {
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('tab-' + name).classList.add('active');
+    btn.classList.add('active');
+  }
+  const C = ['#C9A84C','#e2e2e2','#888','#555','#333'];
+  fetch('/api/results').then(r=>r.json()).then(data=>{
+    new Chart(document.getElementById('adminPie'),{type:'doughnut',data:{labels:data.labels,datasets:[{data:data.votes,backgroundColor:C.slice(0,data.labels.length),borderWidth:3,borderColor:'#1e1e1e'}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{color:'#ccc',padding:14}}}}});
+  });
+  fetch('/api/stats').then(r=>r.json()).then(data=>{
+    new Chart(document.getElementById('turnoutChart'),{type:'bar',data:{labels:['Voted','Not Voted'],datasets:[{data:[data.voted,data.not_voted],backgroundColor:['#C9A84C','#444'],borderRadius:6,borderSkipped:false}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,ticks:{stepSize:1,color:'#aaa'},grid:{color:'rgba(255,255,255,0.05)'}},x:{ticks:{color:'#aaa'},grid:{color:'rgba(255,255,255,0.05)'}}}}});
+  });
+</script>
+{% endblock %}

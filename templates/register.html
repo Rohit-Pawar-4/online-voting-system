@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+{% block title %}Register — VoteSecure{% endblock %}
+{% block hero %}
+<section class="hero hero-short">
+  <div class="hero-overlay"></div>
+  <div class="hero-content">
+    <p class="hero-tag">JOIN THE ELECTION</p>
+    <h1 class="hero-title">Voter Registration</h1>
+    <p class="hero-sub">Create your secure account to participate in the election.</p>
+  </div>
+</section>
+{% endblock %}
+{% block content %}
+<div class="section-container narrow">
+  <div class="glass-card">
+    <h2 class="card-title">Create Your Account</h2>
+    <p class="card-sub">Fill in your details to register as a voter</p>
+    <form method="POST" class="styled-form">
+      <div class="form-row">
+        <div class="form-group">
+          <label>Full Name</label>
+          <input type="text" name="name" placeholder="Rohit Pawar" required/>
+        </div>
+        <div class="form-group">
+          <label>Voter ID</label>
+          <input type="text" name="voter_id" placeholder="VTR-00001" required/>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Email Address</label>
+        <input type="email" name="email" placeholder="voter@gmail.com" pattern="[a-zA-Z0-9._%+\-]+@gmail\.com" title="Only Gmail addresses are allowed (must end with @gmail.com)" required/>
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" name="password" placeholder="Create a strong password" required minlength="6"/>
+      </div>
+      <button type="submit" class="btn-gold full">CREATE ACCOUNT</button>
+    </form>
+    <div class="card-footer-links">
+      <p>Already registered? <a href="{{ url_for('login') }}">Sign in here</a></p>
+    </div>
+  </div>
+</div>
+{% endblock %}

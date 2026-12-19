@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% block title %}Admin Login — VoteSecure{% endblock %}
+
+{% block hero %}{% endblock %}
+
+{% block content %}
+<div class="section-container narrow" style="padding-top: 6rem; padding-bottom: 4rem;">
+  <div class="glass-card">
+    <h2 class="card-title">🔐 Admin Access</h2>
+    <p class="card-sub">Enter your admin credentials to continue</p>
+    <form method="POST" class="styled-form">
+      <div class="form-group">
+        <label>Admin ID</label>
+        <input type="text" name="admin_id" placeholder="Enter admin ID" required/>
+      </div>
+      <div class="form-group">
+        <label>Admin Password</label>
+        <input type="password" name="password" placeholder="••••••••" required/>
+      </div>
+      <button type="submit" class="btn-gold full">ACCESS DASHBOARD</button>
+    </form>
+    <div class="card-footer-links">
+      <p><a href="{{ url_for('login') }}">← Back to Voter Login</a></p>
+    </div>
+  </div>
+</div>
+{% endblock %}

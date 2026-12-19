@@ -1,0 +1,101 @@
+{% extends 'base.html' %}
+{% block title %}Live Results — VoteSecure{% endblock %}
+{% block hero %}
+<section class="hero hero-short">
+  <div class="hero-overlay"></div>
+  <div class="hero-content">
+    <p class="hero-tag">LIVE DATA</p>
+    <h1 class="hero-title">Election Results</h1>
+    <p class="hero-sub">Real-time vote counts and analysis updated instantly.</p>
+  </div>
+</section>
+{% endblock %}
+{% block content %}
+<div class="section-container">
+  {% if total == 0 %}
+  <div class="empty-state">
+    <div style="font-size:64px;margin-bottom:1rem;">🗳️</div>
+    <h2>No Votes Cast Yet</h2>
+    <p>Be the first to participate in this election.</p>
+    {% if session.get('voter_id') %}
+    <a href="{{ url_for('vote') }}" class="btn-gold" style="margin-top:1.5rem;">CAST YOUR VOTE →</a>
+    {% endif %}
+  </div>
+  {% else %}
+  {% if results %}
+  <div class="winner-banner">
+    <div class="winner-left">
+      <span class="winner-trophy">🏆</span>
+      <img src="{{ url_for('static', filename='avatars/m' ~ ((results[0]['id'] - 55)) ~ '.jpeg') }}"
+           class="winner-photo"
+           onerror="this.style.display='none'"/>
+      <div>
+        <div class="winner-label">CURRENTLY LEADING</div>
+        <div class="winner-name">{{ results[0]['name'] }}</div>
+        <div class="winner-party">{{ results[0]['party'] }}</div>
+      </div>
+    </div>
+    <div class="winner-right">
+      <div class="winner-stat">
+        <div class="ws-val">{{ results[0]['vote_count'] }}</div>
+        <div class="ws-lbl">Votes</div>
+      </div>
+      <div class="winner-stat">
+        <div class="ws-val">{{ "%.0f"|format(results[0]['vote_count']/total*100) if total > 0 else 0 }}%</div>
+        <div class="ws-lbl">Share</div>
+      </div>
+      <div class="winner-stat">
+        <div class="ws-val">{{ total }}</div>
+        <div class="ws-lbl">Total</div>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+
+  <div class="results-grid">
+    <div class="chart-card">
+      <h3 class="chart-title">Vote Distribution</h3>
+      <div style="position:relative;height:300px;"><canvas id="barChart"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <h3 class="chart-title">Vote Share</h3>
+      <div style="position:relative;height:300px;"><canvas id="pieChart"></canvas></div>
+    </div>
+  </div>
+
+  <div class="standings-card">
+    <h3 class="chart-title">Full Standings</h3>
+    <table class="dark-table">
+      <thead>
+        <tr><th>Rank</th><th>Photo</th><th>Candidate</th><th>Party</th><th>Votes</th><th>%</th><th>Progress</th></tr>
+      </thead>
+      <tbody>
+        {% for r in results %}
+        <tr class="{{ 'gold-row' if loop.first }}">
+          <td>{{ '🥇' if loop.first else ('🥈' if loop.index==2 else ('🥉' if loop.index==3 else loop.index)) }}</td>
+          <td>
+            <img src="{{ url_for('static', filename='avatars/m' ~ ((r['id'] - 55)) ~ '.jpeg') }}"
+                 style="width:36px;height:36px;border-radius:50%;object-fit:cover;border:2px solid rgba(201,168,76,0.4);"
+                 onerror="this.style.display='none'"/>
+          </td>
+          <td><strong>{{ r['name'] }}</strong></td>
+          <td>{{ r['party'] }}</td>
+          <td><strong>{{ r['vote_count'] }}</strong></td>
+          <td>{{ "%.1f"|format(r['vote_count']/total*100) if total > 0 else 0 }}%</td>
+          <td><div class="dark-prog"><div class="dark-prog-fill" style="width:{{ (r['vote_count']/total*100)|int if total>0 else 0 }}%"></div></div></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <script>
+    const C = ['#C9A84C','#e2e2e2','#888','#666','#444','#C9A84C','#e2e2e2','#888','#666','#444','#C9A84C','#e2e2e2','#888','#666','#444','#C9A84C','#e2e2e2','#888','#666','#444'];
+    fetch('/api/results').then(r=>r.json()).then(data=>{
+      new Chart(document.getElementById('barChart'),{type:'bar',data:{labels:data.labels,datasets:[{label:'Votes',data:data.votes,backgroundColor:C.slice(0,data.labels.length),borderRadius:6,borderSkipped:false}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,ticks:{stepSize:1,color:'#aaa'},grid:{color:'rgba(255,255,255,0.05)'}},x:{ticks:{color:'#aaa'},grid:{color:'rgba(255,255,255,0.05)'}}}}});
+      new Chart(document.getElementById('pieChart'),{type:'doughnut',data:{labels:data.labels,datasets:[{data:data.votes,backgroundColor:C.slice(0,data.labels.length),borderWidth:3,borderColor:'#1a1a1a'}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{color:'#ccc',padding:16}}}}});
+    });
+  </script>
+  {% endif %}
+</div>
+{% endblock %}

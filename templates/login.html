@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% block title %}Login — VoteSecure{% endblock %}
+
+{% block hero %}{% endblock %}
+
+{% block content %}
+<div class="section-container narrow" style="padding-top: 6rem; padding-bottom: 4rem;">
+  <div class="glass-card">
+    <h2 class="card-title">Voter Login</h2>
+    <p class="card-sub">Sign in to cast your vote</p>
+    <form method="POST" class="styled-form">
+      <div class="form-group">
+        <label>Email Address</label>
+        <input type="email" name="email" placeholder="voter@example.com" required/>
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" name="password" placeholder="••••••••" required/>
+      </div>
+      <button type="submit" class="btn-gold full">SIGN IN</button>
+    </form>
+    <div class="card-footer-links">
+      <p>No account? <a href="{{ url_for('register') }}">Register here</a></p>
+    </div>
+  </div>
+</div>
+{% endblock %}

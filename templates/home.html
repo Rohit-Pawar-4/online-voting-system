@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+{% block title %}VoteSecure — Home{% endblock %}
+
+{% block hero %}
+<section class="hero">
+  <div class="hero-overlay"></div>
+  <div class="hero-content">
+    <p class="hero-tag">SECURE DIGITAL DEMOCRACY</p>
+    <h1 class="hero-title">Your Vote.<br>Your Voice.<br>Your Future.</h1>
+    <p class="hero-sub">Cast your vote securely from anywhere. Every vote counts.</p>
+    <div style="display:flex; gap:1rem; flex-wrap:wrap;">
+      <a href="{{ url_for('register') }}" class="hero-btn">REGISTER TO VOTE</a>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block content %}
+<div class="section-container">
+  <div class="features-row">
+    <div class="feat-box">
+      <div class="feat-icon">🔒</div>
+      <h3>Secure & Anonymous</h3>
+      <p>SHA-256 encrypted passwords. Your vote identity is never exposed.</p>
+    </div>
+    <div class="feat-box">
+      <div class="feat-icon">✅</div>
+      <h3>One Person, One Vote</h3>
+      <p>Strict enforcement ensures fairness in every election.</p>
+    </div>
+    <div class="feat-box">
+      <div class="feat-icon">📊</div>
+      <h3>Live Results</h3>
+      <p>Real-time charts and data analysis as votes come in.</p>
+    </div>
+    <div class="feat-box">
+      <div class="feat-icon">⚡</div>
+      <h3>Fast & Easy</h3>
+      <p>Register in seconds and cast your vote with just one click.</p>
+    </div>
+  </div>
+</div>
+{% endblock %}
